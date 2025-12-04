@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Login</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; }
+        #result { margin-top: 20px; padding: 15px; background: #f5f5f5; white-space: pre-wrap; }
+        .error { background: #ffebee; color: #c62828; }
+        .success { background: #e8f5e9; color: #2e7d32; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Test Backend Login</h1>
+    <p>This will test the login directly from your browser</p>
+    
+    <button onclick="testLogin()">Test Login</button>
+    <button onclick="checkBackend()">Check Backend Status</button>
+    
+    <div id="result"></div>
+
+    <script>
+        async function checkBackend() {
+            const result = document.getElementById('result');
+            result.textContent = 'Checking backend...';
+            result.className = '';
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/docs');
+                if (response.ok) {
+                    result.textContent = '✅ Backend is responding!\n\nSwagger docs are accessible.';
+                    result.className = 'success';
+                } else {
+                    result.textContent = '⚠️ Backend responded but with status: ' + response.status;
+                    result.className = 'error';
+                }
+            } catch (error) {
+                result.textContent = '❌ Cannot connect to backend!\n\nError: ' + error.message + '\n\nMake sure backend is running on http://localhost:3000';
+                result.className = 'error';
+            }
+        }
+        
+        async function testLogin() {
+            const result = document.getElementById('result');
+            result.textContent = 'Testing login...';
+            result.className = '';
+            
+            const loginData = {
+                phoneNumber: '+251911000001',
+                password: 'Admin@123',
+                role: 'SYSTEM_ADMIN'
+            };
+            
+            try {
+                console.log('Sending request to:', 'http://localhost:3000/auth/login');
+                console.log('Request data:', loginData);
+                
+                const response = await fetch('http://localhost:3000/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(loginData)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    result.className = 'success';
+                    result.textContent = '✅ LOGIN SUCCESSFUL!\n\n' + 
+                        'Status: ' + response.status + '\n\n' +
+                        'Response:\n' + JSON.stringify(data, null, 2);
+                    console.log('Success response:', data);
+                } else {
+                    result.className = 'error';
+                    result.textContent = '❌ LOGIN FAILED!\n\n' +
+                        'Status: ' + response.status + '\n\n' +
+                        'Error Response:\n' + JSON.stringify(data, null, 2);
+                    console.error('Error response:', data);
+                }
+            } catch (error) {
+                result.className = 'error';
+                result.textContent = '❌ REQUEST FAILED!\n\n' +
+                    'Error: ' + error.message + '\n\n' +
+                    'This usually means:\n' +
+                    '1. Backend is not running\n' +
+                    '2. CORS is blocking the request\n' +
+                    '3. Network error';
+                console.error('Request error:', error);
+            }
+        }
+    </script>
+</body>
+</html>
+

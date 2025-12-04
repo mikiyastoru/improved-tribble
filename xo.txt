@@ -1,0 +1,6 @@
+Next Steps
+Backend: implement the documented bulk/export endpoints and wire them to Prisma transactions + audit logging.
+Frontend: once backend responses are live, add success/error toasts sourced from API payloads and consider background jobs for large exports.
+
+   cd equb-backend
+   npm run prisma:seed:real-world
